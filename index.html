@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Memoria Bíblica | Reina Valera 1960</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,700;1,300&family=Outfit:wght@300;400;600;800&display=swap');
+
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-image: radial-gradient(circle at top right, #1e293b 0%, #0f172a 100%);
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .author {
+            color: var(--accent-color);
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            letter-spacing: 0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Pantalla de Inicio */
+        .start-screen {
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .start-screen h2 {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .category-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 18px 25px;
+            font-size: 1.2rem;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 15px auto;
+            display: block;
+        }
+
+        .category-btn:hover {
+            background: rgba(59, 130, 246, 0.15);
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        /* Pantalla de Juego */
+        #game-screen {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .verse-container {
+            text-align: center;
+            margin-bottom: 40px;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .verse-text {
+            font-family: 'Merriweather', serif;
+            font-size: 1.5rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .verse-reference {
+            font-size: 1.1rem;
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .option-btn:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+            border-color: var(--accent-color);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .option-btn.correct {
+            background-color: rgba(16, 185, 129, 0.2);
+            border-color: var(--success-color);
+            color: #34d399;
+        }
+
+        .option-btn.wrong {
+            background-color: rgba(239, 68, 68, 0.2);
+            border-color: var(--error-color);
+            color: #f87171;
+        }
+
+        /* Pantalla de Resultados */
+        .result-screen {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .result-screen h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            margin-bottom: 30px;
+        }
+
+        .play-again-btn {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px -10px rgba(59, 130, 246, 0.5);
+            font-family: 'Outfit', sans-serif;
+            margin: 5px;
+        }
+
+        .menu-btn {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+            margin: 5px;
+        }
+
+        .play-again-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -10px rgba(59, 130, 246, 0.7);
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .feedback-msg {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .feedback-msg.show-correct {
+            background-color: rgba(16, 185, 129, 0.9);
+            color: white;
+            opacity: 1;
+        }
+
+        .feedback-msg.show-wrong {
+            background-color: rgba(239, 68, 68, 0.9);
+            color: white;
+            opacity: 1;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            .verse-text {
+                font-size: 1.2rem;
+            }
+
+            .stats {
+                font-size: 1rem;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="main-container">
+        <div id="feedback" class="feedback-msg">¡Correcto!</div>
+
+        <header>
+            <h1>Completa el Versículo</h1>
+            <div class="author">by Mariano Damian ver 1.1</div>
+            <p class="subtitle">Reina Valera 1960</p>
+        </header>
+
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="start-screen">
+            <h2>Elige una Categoría</h2>
+            <button class="category-btn" onclick="startGame('NT')">📖 Nuevo Testamento</button>
+            <button class="category-btn" onclick="startGame('Salmos')">🎶 Salmos</button>
+            <button class="category-btn" onclick="startGame('Proverbios')">💡 Proverbios</button>
+            <button class="category-btn" onclick="startGame('Todos')">🔀 Todos Mezclados</button>
+        </div>
+
+        <!-- Pantalla de Juego -->
+        <div id="game-screen">
+            <div class="stats">
+                <span id="question-counter">Pregunta: 1 / 10</span>
+                <span id="score-display">Puntuación: 0</span>
+            </div>
+
+            <div class="verse-container">
+                <div class="verse-text" id="verse-text">Cargando versículo...</div>
+                <div class="verse-reference" id="verse-reference"></div>
+            </div>
+
+            <div class="options-grid" id="options-grid">
+                <!-- Los botones se generarán aquí -->
+            </div>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div class="result-screen" id="result-screen">
+            <h2>¡Juego Terminado!</h2>
+            <p style="color: var(--text-secondary); font-size: 1.2rem; margin-bottom: 10px;">Tu puntuación final es:</p>
+            <div class="final-score" id="final-score">0 / 10</div>
+            <p id="result-message" style="margin-bottom: 40px; font-size: 1.2rem; color: #cbd5e1;"></p>
+            <div>
+                <button class="play-again-btn" onclick="restartSameCategory()">Jugar de Nuevo</button>
+                <button class="menu-btn" onclick="showStartScreen()">Cambiar Categoría</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const allVerses = [
+            // NUEVO TESTAMENTO (10 versículos)
+            {
+                category: "NT", reference: "Juan 3:16",
+                text: "Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, ...",
+                correct: "mas tenga vida eterna.",
+                options: ["mas tenga vida eterna.", "sino que sea salvo.", "y vaya al cielo.", "y tenga paz.", "y sea perdonado.", "mas viva por siempre."]
+            },
+            {
+                category: "NT", reference: "Filipenses 4:13",
+                text: "Todo lo puedo en Cristo ...",
+                correct: "que me fortalece.",
+                options: ["que me fortalece.", "que me da paz.", "que me ayuda.", "que es mi salvador.", "que me ama.", "que me sostiene."]
+            },
+            {
+                category: "NT", reference: "Mateo 6:33",
+                text: "Mas buscad primeramente el reino de Dios y su justicia, y todas estas cosas ...",
+                correct: "os serán añadidas.",
+                options: ["os serán añadidas.", "os serán dadas.", "las recibiréis.", "vendrán por añadidura.", "se os otorgarán.", "las tendréis."]
+            },
+            {
+                category: "NT", reference: "Juan 14:6",
+                text: "Jesús le dijo: Yo soy el camino, y la verdad, y la vida; nadie viene al Padre, ...",
+                correct: "sino por mí.",
+                options: ["sino por mí.", "sino por el Hijo.", "sino creyendo.", "sino por fe.", "sino por mi palabra.", "sino por la gracia."]
+            },
+            {
+                category: "NT", reference: "Mateo 11:28",
+                text: "Venid a mí todos los que estáis trabajados y cargados, y yo ...",
+                correct: "os haré descansar.",
+                options: ["os haré descansar.", "os daré paz.", "os aliviaré.", "os sanaré.", "os consolaré.", "os daré vida."]
+            },
+            {
+                category: "NT", reference: "Efesios 2:8",
+                text: "Porque por gracia sois salvos por medio de la fe; y esto no de vosotros, ...",
+                correct: "pues es don de Dios;",
+                options: ["pues es don de Dios;", "sino de Cristo;", "es regalo divino;", "por la sangre derramada;", "es misericordia;", "sino por el Espíritu;"]
+            },
+            {
+                category: "NT", reference: "Romanos 8:28",
+                text: "Y sabemos que a los que aman a Dios, todas las cosas ...",
+                correct: "les ayudan a bien,",
+                options: ["les ayudan a bien,", "les son perdonadas,", "les traen bendición,", "les dan esperanza,", "les son fáciles,", "les traen paz,"]
+            },
+            {
+                category: "NT", reference: "Hebreos 11:1",
+                text: "Es, pues, la fe la certeza de lo que se espera, ...",
+                correct: "la convicción de lo que no se ve.",
+                options: ["la convicción de lo que no se ve.", "la esperanza en lo eterno.", "la confianza en Dios.", "el amor a los hermanos.", "la seguridad de la cruz.", "el camino a la verdad."]
+            },
+            {
+                category: "NT", reference: "Romanos 6:23",
+                text: "Porque la paga del pecado es muerte, mas la dádiva de Dios es vida eterna en ...",
+                correct: "Cristo Jesús Señor nuestro.",
+                options: ["Cristo Jesús Señor nuestro.", "los cielos arriba.", "la presencia de Dios.", "el Espíritu Santo.", "su misericordia divina.", "el paraíso celestial."]
+            },
+            {
+                category: "NT", reference: "Romanos 5:8",
+                text: "Mas Dios muestra su amor para con nosotros, en que siendo aún pecadores, ...",
+                correct: "Cristo murió por nosotros.",
+                options: ["Cristo murió por nosotros.", "nos amó primero.", "nos perdonó.", "envió su Espíritu.", "nos dio la gracia.", "tuvimos salvación."]
+            },
+
+            // SALMOS (10 versículos)
+            {
+                category: "Salmos", reference: "Salmos 23:1",
+                text: "Jehová es mi pastor; ...",
+                correct: "nada me faltará.",
+                options: ["nada me faltará.", "siempre me guiará.", "todo lo tendré.", "él me cuidará.", "no tendré temor.", "me dará paz."]
+            },
+            {
+                category: "Salmos", reference: "Salmos 119:105",
+                text: "Lámpara es a mis pies tu palabra, ...",
+                correct: "Y lumbrera a mi camino.",
+                options: ["Y lumbrera a mi camino.", "Y luz en mi oscuridad.", "Y guía en mi vida.", "Y paz a mi alma.", "Y fuego en mi ser.", "Y verdad a mi mente."]
+            },
+            {
+                category: "Salmos", reference: "Salmos 51:10",
+                text: "Crea en mí, oh Dios, un corazón limpio, Y renueva un espíritu recto ...",
+                correct: "dentro de mí.",
+                options: ["dentro de mí.", "en mi interior.", "en mi ser.", "para siempre.", "cada día.", "en mi alma."]
+            },
+            {
+                category: "Salmos", reference: "Salmos 27:1",
+                text: "Jehová es mi luz y mi salvación; ¿de quién temeré? Jehová es la fortaleza de mi vida; ...",
+                correct: "¿de quién he de atemorizarme?",
+                options: ["¿de quién he de atemorizarme?", "¿quién me hará daño?", "¿a quién le huiré?", "¿qué me podrá pasar?", "¿quién me asustará?", "¿por qué lloraré?"]
+            },
+            {
+                category: "Salmos", reference: "Salmos 103:1",
+                text: "Bendice, alma mía, a Jehová, Y bendiga todo mi ser ...",
+                correct: "su santo nombre.",
+                options: ["su santo nombre.", "su misericordia.", "su poderío.", "sus maravillas.", "su justicia.", "su salvación."]
+            },
+            {
+                category: "Salmos", reference: "Salmos 145:18",
+                text: "Cercano está Jehová a todos los que le invocan, A todos los que le invocan ...",
+                correct: "de veras.",
+                options: ["de veras.", "con fe.", "en espíritu.", "con esperanza.", "con amor.", "de corazón."]
+            },
+            {
+                category: "Salmos", reference: "Salmos 125:1",
+                text: "Los que confían en Jehová son como el monte de Sion, Que no se mueve, sino que ...",
+                correct: "permanece para siempre.",
+                options: ["permanece para siempre.", "está firme.", "es inquebrantable.", "resiste el mal.", "se alza alto.", "es seguro."]
+            },
+            {
+                category: "Salmos", reference: "Salmos 28:7",
+                text: "Jehová es mi fortaleza y mi escudo; En él confió mi corazón, y fui ayudado, Por lo que se gozó mi corazón, Y con mi cántico ...",
+                correct: "le alabaré.",
+                options: ["le alabaré.", "le cantaré.", "le adoraré.", "le exaltaré.", "le bendeciré.", "le daré gracias."]
+            },
+            {
+                category: "Salmos", reference: "Salmos 118:24",
+                text: "Este es el día que hizo Jehová; Nos gozaremos y ...",
+                correct: "alegraremos en él.",
+                options: ["alegraremos en él.", "cantaremos a él.", "celebraremos en él.", "agradeceremos hoy.", "haremos fiesta.", "viviremos en paz."]
+            },
+            {
+                category: "Salmos", reference: "Salmos 40:1",
+                text: "Pacientemente esperé a Jehová, Y se inclinó a mí, y ...",
+                correct: "oyó mi clamor.",
+                options: ["oyó mi clamor.", "vio mi dolor.", "me dio su paz.", "sanó mi herida.", "escuchó mi voz.", "cambió mi suerte."]
+            },
+
+            // PROVERBIOS (10 versículos)
+            {
+                category: "Proverbios", reference: "Proverbios 1:7",
+                text: "El principio de la sabiduría es el temor de Jehová; Los insensatos desprecian ...",
+                correct: "la sabiduría y la enseñanza.",
+                options: ["la sabiduría y la enseñanza.", "el conocimiento y la paz.", "la ley y los profetas.", "el buen consejo.", "la verdad y la justicia.", "la instrucción y el orden."]
+            },
+            {
+                category: "Proverbios", reference: "Proverbios 3:5",
+                text: "Fíate de Jehová de todo tu corazón, Y no te apoyes en ...",
+                correct: "tu propia prudencia.",
+                options: ["tu propia prudencia.", "tu propio entendimiento.", "tus propias fuerzas.", "la sabiduría humana.", "tus propios caminos.", "la mente carnal."]
+            },
+            {
+                category: "Proverbios", reference: "Proverbios 13:20",
+                text: "El que anda con sabios, sabio será; Mas el que se junta con necios ...",
+                correct: "será quebrantado.",
+                options: ["será quebrantado.", "sufrirá dolor.", "perderá su camino.", "caerá en la trampa.", "será destruido.", "no hallará el bien."]
+            },
+            {
+                category: "Proverbios", reference: "Proverbios 22:6",
+                text: "Instruye al niño en su camino, Y aun cuando fuere viejo ...",
+                correct: "no se apartará de él.",
+                options: ["no se apartará de él.", "seguirá el bien.", "recordará tus palabras.", "andará en luz.", "será buen hombre.", "tendrá sabiduría."]
+            },
+            {
+                category: "Proverbios", reference: "Proverbios 15:1",
+                text: "La blanda respuesta quita la ira; Mas la palabra áspera ...",
+                correct: "hace subir el furor.",
+                options: ["hace subir el furor.", "aumenta el enojo.", "destruye la paz.", "provoca contiendas.", "trae problemas.", "hace daño."]
+            },
+            {
+                category: "Proverbios", reference: "Proverbios 4:23",
+                text: "Sobre toda cosa guardada, guarda tu corazón; Porque de él ...",
+                correct: "mana la vida.",
+                options: ["mana la vida.", "sale el amor.", "fluye el bien.", "nace la esperanza.", "surge la verdad.", "proviene la paz."]
+            },
+            {
+                category: "Proverbios", reference: "Proverbios 18:24",
+                text: "El hombre que tiene amigos ha de mostrarse amigo; Y amigo hay más unido ...",
+                correct: "que un hermano.",
+                options: ["que un hermano.", "que la familia.", "que un vecino.", "que un compañero.", "en tiempos difíciles.", "en la angustia."]
+            },
+            {
+                category: "Proverbios", reference: "Proverbios 16:31",
+                text: "Corona de honra es la vejez Que se halla en el camino ...",
+                correct: "de la justicia.",
+                options: ["de la justicia.", "de la sabiduría.", "del entendimiento.", "del Señor.", "de la rectitud.", "de la verdad."]
+            },
+            {
+                category: "Proverbios", reference: "Proverbios 17:22",
+                text: "El corazón alegre constituye buen remedio; Mas el espíritu triste ...",
+                correct: "seca los huesos.",
+                options: ["seca los huesos.", "mata el alma.", "trae amargura.", "destruye la vida.", "hace enfermar.", "quita la fuerza."]
+            },
+            {
+                category: "Proverbios", reference: "Proverbios 29:23",
+                text: "La soberbia del hombre le abate; Pero al humilde de espíritu ...",
+                correct: "sustenta la honra.",
+                options: ["sustenta la honra.", "exalta Dios.", "le da gloria.", "recibe gracia.", "encuentra favor.", "eleva el Señor."]
+            }
+        ];
+
+        let gameVerses = [];
+        let activeCategory = 'Todos';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        const TOTAL_QUESTIONS = 10;
+
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const verseText = document.getElementById('verse-text');
+        const verseReference = document.getElementById('verse-reference');
+        const optionsGrid = document.getElementById('options-grid');
+        const feedback = document.getElementById('feedback');
+
+        function showStartScreen() {
+            startScreen.style.display = 'block';
+            gameScreen.style.display = 'none';
+            resultScreen.style.display = 'none';
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startGame(category) {
+            activeCategory = category;
+
+            // Filter by category
+            let pool = [];
+            if (category === 'Todos') {
+                pool = [...allVerses];
+            } else {
+                pool = allVerses.filter(v => v.category === category);
+            }
+
+            // Pick 10 random verses from the selected pool
+            gameVerses = shuffleArray(pool).slice(0, TOTAL_QUESTIONS);
+            currentQuestionIndex = 0;
+            score = 0;
+
+            startScreen.style.display = 'none';
+            resultScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+
+            updateStats();
+            loadQuestion();
+        }
+
+        function restartSameCategory() {
+            startGame(activeCategory);
+        }
+
+        function updateStats() {
+            questionCounter.textContent = `Pregunta: ${currentQuestionIndex + 1} / ${TOTAL_QUESTIONS}`;
+            scoreDisplay.textContent = `Puntuación: ${score}`;
+        }
+
+        function loadQuestion() {
+            const verse = gameVerses[currentQuestionIndex];
+
+            // Apply animation class
+            verseText.style.animation = 'none';
+            verseText.offsetHeight; /* trigger reflow */
+            verseText.style.animation = 'fadeIn 0.5s ease-out';
+
+            verseText.innerHTML = `"${verse.text}"`;
+            verseReference.textContent = `- ${verse.reference}`;
+
+            // Get options and shuffle them
+            const shuffledOptions = shuffleArray([...verse.options]);
+
+            optionsGrid.innerHTML = '';
+
+            shuffledOptions.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option, verse.correct, btn);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function showFeedback(isCorrect) {
+            feedback.textContent = isCorrect ? '¡Correcto!' : '¡Incorrecto!';
+            feedback.className = `feedback-msg ${isCorrect ? 'show-correct' : 'show-wrong'}`;
+
+            setTimeout(() => {
+                feedback.className = 'feedback-msg';
+            }, 1500);
+        }
+
+        function checkAnswer(selectedOption, correctOption, clickedBtn) {
+            const isCorrect = selectedOption === correctOption;
+            const allBtns = optionsGrid.querySelectorAll('.option-btn');
+
+            // Disable all buttons
+            allBtns.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                clickedBtn.classList.add('correct');
+                score++;
+                showFeedback(true);
+            } else {
+                clickedBtn.classList.add('wrong');
+                showFeedback(false);
+                // Highlight the correct one
+                allBtns.forEach(btn => {
+                    if (btn.textContent === correctOption) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            updateStats();
+
+            // Wait a moment before next question
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < TOTAL_QUESTIONS) {
+                    updateStats();
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 2000);
+        }
+
+        function showResults() {
+            gameScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+
+            document.getElementById('final-score').textContent = `${score} / ${TOTAL_QUESTIONS}`;
+
+            const resultMessage = document.getElementById('result-message');
+            if (score === 10) {
+                resultMessage.textContent = '¡Excelente! Tienes una memoria bíblica perfecta.';
+            } else if (score >= 7) {
+                resultMessage.textContent = '¡Muy bien hecho! Tienes un gran conocimiento de la Palabra.';
+            } else if (score >= 4) {
+                resultMessage.textContent = '¡Buen intento! Sigue estudiando las Escrituras.';
+            } else {
+                resultMessage.textContent = '¡Ánimo! Es una buena oportunidad para leer más la Biblia.';
+            }
+        }
+
+        // Ensure start screen is visible on load
+        window.onload = showStartScreen;
+    </script>
+</body>
+
+</html>
